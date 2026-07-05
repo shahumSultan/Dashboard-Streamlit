@@ -1,0 +1,13 @@
+streamlit
+pandas
+pandasai
+neuralprophet
+plotly
+
+# AI Image Generator
+torch
+diffusers
+accelerate
+transformers
+safetensors
+requests
