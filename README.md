@@ -11,8 +11,14 @@ matching a glossy, 3D-rendered anime look used in mobile game key art).
 ### Preparation
 
 1. **Python 3.8+** and `pip install -r requirements.txt`.
-   - No dedicated GPU? The pipeline runs on CPU automatically (float32
-     weights, attention slicing). Use fewer inference steps (e.g. 15-20)
+   - **Have an NVIDIA GPU?** Set the sidebar's "Device" to `auto` (default)
+     or `cuda` and it's used automatically with float16 weights and
+     memory-efficient attention - the sidebar shows the detected GPU name.
+     If `pip install torch` doesn't pick up your CUDA version, install the
+     matching build from the [PyTorch selector](https://pytorch.org/get-started/locally/).
+   - **No GPU?** Set "Device" to `cpu` (or leave it on `auto`, which falls
+     back to CPU automatically). The pipeline runs on CPU with float32
+     weights and attention slicing. Use fewer inference steps (e.g. 15-20)
      and a smaller resolution (384-512px) to keep generation time down.
 
 2. **Local LLM (optional, for prompt enhancement)** - pick one:

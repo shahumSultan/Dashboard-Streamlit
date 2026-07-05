@@ -1,8 +1,8 @@
 """Stable Diffusion wrapper used by the AI image generator page.
 
-Configured to work on CPU-only machines (no dedicated GPU required) by
-using float32 weights and attention slicing, while still using the GPU
-automatically when one is available.
+Runs on CPU (float32 weights, attention slicing) when no GPU is present,
+and switches to a CUDA GPU automatically or on explicit request (float16
+weights, memory-efficient attention via xformers when available).
 """
 
 import streamlit as st
@@ -16,11 +16,29 @@ except ImportError:
     DIFFUSERS_AVAILABLE = False
 
 DEFAULT_MODEL_ID = "Lykon/dreamshaper-8"
+DEVICE_CHOICES = ["auto", "cuda", "cpu"]
+
+
+def cuda_is_available() -> bool:
+    return DIFFUSERS_AVAILABLE and torch.cuda.is_available()
+
+
+def gpu_name() -> str:
+    if not cuda_is_available():
+        return ""
+    return torch.cuda.get_device_name(0)
 
 
 def resolve_device(device_choice: str) -> str:
     if device_choice == "auto":
-        return "cuda" if DIFFUSERS_AVAILABLE and torch.cuda.is_available() else "cpu"
+        return "cuda" if cuda_is_available() else "cpu"
+    if device_choice == "cuda" and not cuda_is_available():
+        raise RuntimeError(
+            "CUDA GPU was requested but none was detected. Check that your "
+            "NVIDIA drivers are installed and that you installed a "
+            "CUDA-enabled build of PyTorch (see https://pytorch.org/get-"
+            "started/locally/), or switch the device to 'cpu'/'auto'."
+        )
     return device_choice
 
 
@@ -45,6 +63,11 @@ def load_pipeline(model_id: str, device: str):
     pipe = pipe.to(device)
     if device == "cpu":
         pipe.enable_attention_slicing()
+    else:
+        try:
+            pipe.enable_xformers_memory_efficient_attention()
+        except Exception:
+            pipe.enable_attention_slicing()
     return pipe
 
 

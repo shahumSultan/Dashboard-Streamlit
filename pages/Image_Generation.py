@@ -9,7 +9,13 @@ from image_gen.llm_enhancer import (
     TRANSFORMERS_DEFAULT_MODEL,
     enhance_prompt,
 )
-from image_gen.sd_pipeline import DEFAULT_MODEL_ID, generate_image
+from image_gen.sd_pipeline import (
+    DEFAULT_MODEL_ID,
+    DEVICE_CHOICES,
+    cuda_is_available,
+    generate_image,
+    gpu_name,
+)
 from image_gen.styles import DEFAULT_STYLE, STYLE_PRESETS, build_final_prompt
 
 st.set_page_config(page_title="Dashboard", layout="wide", initial_sidebar_state="expanded")
@@ -43,7 +49,14 @@ with st.sidebar:
         index=list(STYLE_PRESETS.keys()).index(DEFAULT_STYLE),
     )
     sd_model_id = st.text_input("Stable Diffusion model", value=DEFAULT_MODEL_ID)
-    device_choice = st.radio("Device", options=["auto", "cpu"], index=0, horizontal=True)
+    device_choice = st.radio(
+        "Device", options=DEVICE_CHOICES, index=0, horizontal=True,
+        help="'auto' uses your GPU automatically if one is detected.",
+    )
+    if cuda_is_available():
+        st.caption(f"GPU detected: {gpu_name()}")
+    else:
+        st.caption("No CUDA GPU detected - will run on CPU.")
     num_steps = st.slider("Inference steps", min_value=5, max_value=50, value=20,
                            help="Lower values are faster, useful on CPU.")
     guidance_scale = st.slider("Guidance scale", min_value=1.0, max_value=15.0, value=7.5)

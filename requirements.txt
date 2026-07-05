@@ -9,5 +9,6 @@ torch
 diffusers
 accelerate
 transformers
+sentencepiece
 safetensors
 requests
